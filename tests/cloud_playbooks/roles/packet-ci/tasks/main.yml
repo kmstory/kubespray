@@ -36,7 +36,7 @@
                 | map('zip', ['ansible_host', 'ansible_groups', 'inventory_name'])
                 | map('map', 'reverse') | map('community.general.dict') }}"
   loop: "{{ vm_hosts | map(attribute='ansible_groups') | flatten | unique }}"
-  set_fact:
+  ansible.builtin.set_fact:
     ci_inventory: "{{ ci_inventory|d({}) | combine({
                     item: {
                       'hosts': vm_hosts | selectattr('ansible_groups', 'contains', item)
@@ -46,7 +46,7 @@
                   }}"
 
 - name: Create inventory for CI tests
-  copy:
+  ansible.builtin.copy:
     content: "{{ ci_inventory | to_yaml }}"
     dest: "{{ ansible_inventory_sources[0] }}/ci_inventory.yml"
     mode: "0644"

@@ -23,7 +23,7 @@
     - bootstrap_os
 
 - name: Disable IPv6 DNS lookup
-  lineinfile:
+  ansible.builtin.lineinfile:
     dest: /etc/gai.conf
     line: "precedence ::ffff:0:0/96  100"
     state: present
@@ -37,7 +37,7 @@
     - bootstrap_os
 
 - name: Clean previously used sysctl file locations
-  file:
+  ansible.builtin.file:
     path: "/etc/sysctl.d/{{ item }}"
     state: absent
   with_items:
@@ -45,7 +45,7 @@
     - bridge-nf-call.conf
 
 - name: Stat sysctl file configuration
-  stat:
+  ansible.builtin.stat:
     path: "{{ sysctl_file_path }}"
     get_attributes: false
     get_checksum: false
@@ -55,7 +55,7 @@
     - bootstrap_os
 
 - name: Change sysctl file path to link source if linked
-  set_fact:
+  ansible.builtin.set_fact:
     sysctl_file_path: "{{ sysctl_file_stat.stat.lnk_source }}"
   when:
     - sysctl_file_stat.stat.islnk is defined
@@ -64,12 +64,13 @@
     - bootstrap_os
 
 - name: Make sure sysctl file path folder exists
-  file:
+  ansible.builtin.file:
     name: "{{ sysctl_file_path | dirname }}"
     state: directory
     mode: "0755"
 
 - name: Enable ip forwarding
+  become: true
   ansible.posix.sysctl:
     sysctl_file: "{{ sysctl_file_path }}"
     name: net.ipv4.ip_forward
@@ -90,13 +91,13 @@
   when: ipv6_stack | bool
 
 - name: Check if we need to set fs.may_detach_mounts
-  stat:
+  ansible.builtin.stat:
     path: /proc/sys/fs/may_detach_mounts
     get_attributes: false
     get_checksum: false
     get_mime: false
   register: fs_may_detach_mounts
-  ignore_errors: true  # noqa ignore-errors
+  ignore_errors: true # noqa ignore-errors
 
 - name: Set fs.may_detach_mounts if needed
   ansible.posix.sysctl:
@@ -109,6 +110,7 @@
   when: fs_may_detach_mounts.stat.exists | d(false)
 
 - name: Ensure kubelet expected parameters are set
+  become: true
   ansible.posix.sysctl:
     sysctl_file: "{{ sysctl_file_path }}"
     name: "{{ item.name }}"
@@ -126,7 +128,7 @@
   when: kubelet_protect_kernel_defaults | bool
 
 - name: Read current sysctl values
-  command: sysctl -n {{ item.key }}
+  ansible.builtin.command: sysctl -n {{ item.key }}
   register: sysctl_settings
   changed_when: false
   vars:
@@ -136,6 +138,7 @@
   loop: "{{ sysctl_minimum_values | dict2items }}"
 
 - name: Increase sysctl value if lower than minimum
+  become: true
   ansible.posix.sysctl:
     sysctl_file: "{{ sysctl_file_path }}"
     name: "{{ item.item.key }}"
@@ -147,10 +150,11 @@
   loop: "{{ sysctl_settings.results }}"
 
 - name: Check dummy module
+  become: true
   community.general.modprobe:
     name: dummy
     state: present
-    params: 'numdummies=0'
+    params: "numdummies=0"
   when: enable_nodelocaldns
 
 - name: Set additional sysctl variables

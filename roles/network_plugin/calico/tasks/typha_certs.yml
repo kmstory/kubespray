@@ -1,6 +1,6 @@
 ---
 - name: Calico | Check if typha-server exists
-  command: "{{ kubectl }} -n kube-system get secret typha-server"
+  ansible.builtin.command: "{{ kubectl }} -n kube-system get secret typha-server"
   register: typha_server_secret
   changed_when: false
   failed_when: false
@@ -13,7 +13,7 @@
   when: typha_server_secret.rc != 0
 
 - name: Calico | Copy ssl script for typha certs
-  template:
+  ansible.builtin.template:
     src: make-ssl-calico.sh.j2
     dest: "{{ bin_dir }}/make-ssl-typha.sh"
     mode: "0755"
@@ -21,27 +21,22 @@
   when: typha_server_secret.rc != 0
 
 - name: Calico | Copy ssl config for typha certs
-  copy:
+  ansible.builtin.copy:
     src: openssl.conf
     dest: /etc/calico/certs/openssl.conf
     mode: "0644"
   when: typha_server_secret.rc != 0
 
 - name: Calico | Generate typha certs
-  command: >-
-    {{ bin_dir }}/make-ssl-typha.sh
-    -f /etc/calico/certs/openssl.conf
-    -c {{ kube_cert_dir }}
-    -d /etc/calico/certs
-    -s typha
+  ansible.builtin.command: >-
+    {{ bin_dir }}/make-ssl-typha.sh -f /etc/calico/certs/openssl.conf -c {{
+    kube_cert_dir }} -d /etc/calico/certs -s typha
   when: typha_server_secret.rc != 0
 
 - name: Calico | Create typha tls secrets
-  command: >-
-    {{ kubectl }} -n kube-system
-    create secret tls {{ item.name }}
-    --cert {{ item.cert }}
-    --key {{ item.key }}
+  ansible.builtin.command: >-
+    {{ kubectl }} -n kube-system create secret tls {{ item.name }} --cert {{
+    item.cert }} --key {{ item.key }}
   with_items:
     - name: typha-server
       cert: /etc/calico/certs/typha-server.crt

@@ -203,7 +203,7 @@ spec:
       maxSurge: 0%
       maxUnavailable: 100%
     type: RollingUpdate
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         app: kube-ovn-controller
@@ -362,7 +362,7 @@ spec:
   selector:
     matchLabels:
       app: kube-ovn-cni
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         app: kube-ovn-cni
@@ -572,7 +572,7 @@ spec:
       app: kube-ovn-pinger
   updateStrategy:
     type: RollingUpdate
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         app: kube-ovn-pinger
@@ -691,7 +691,7 @@ spec:
   selector:
     matchLabels:
       app: kube-ovn-monitor
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         app: kube-ovn-monitor

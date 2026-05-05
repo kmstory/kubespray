@@ -879,7 +879,7 @@ spec:
       app.kubernetes.io/name: cainjector
       app.kubernetes.io/instance: cert-manager
       app.kubernetes.io/component: "cainjector"
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         app: cainjector
@@ -967,7 +967,7 @@ spec:
       app.kubernetes.io/name: cert-manager
       app.kubernetes.io/instance: cert-manager
       app.kubernetes.io/component: "controller"
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         app: cert-manager
@@ -1087,7 +1087,7 @@ spec:
       app.kubernetes.io/name: webhook
       app.kubernetes.io/instance: cert-manager
       app.kubernetes.io/component: "webhook"
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         app: webhook

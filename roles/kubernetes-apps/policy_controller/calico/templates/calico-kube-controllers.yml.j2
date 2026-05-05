@@ -12,7 +12,7 @@ spec:
   selector:
     matchLabels:
       k8s-app: calico-kube-controllers
-  template:
+  ansible.builtin.template:
     metadata:
       name: calico-kube-controllers
       namespace: kube-system

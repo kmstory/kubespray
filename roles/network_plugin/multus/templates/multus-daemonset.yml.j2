@@ -16,7 +16,7 @@ spec:
     matchLabels:
       tier: node
       app: multus
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         tier: node

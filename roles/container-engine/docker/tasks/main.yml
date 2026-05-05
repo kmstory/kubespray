@@ -8,7 +8,7 @@
   register: ostree
 
 - name: Set is_ostree
-  set_fact:
+  ansible.builtin.set_fact:
     is_ostree: "{{ ostree.stat.exists }}"
 
 - name: Gather os specific variables
@@ -33,7 +33,7 @@
     - facts
 
 - name: Warn about Docker version on SUSE
-  debug:
+  ansible.builtin.debug:
     msg: "SUSE distributions always install Docker from the distro repos"
   when: ansible_pkg_mgr == 'zypper'
 
@@ -80,14 +80,14 @@
   when: ansible_pkg_mgr == 'apt'
 
 - name: Configure docker repository on Fedora
-  template:
+  ansible.builtin.template:
     src: "fedora_docker.repo.j2"
     dest: "{{ yum_repo_dir }}/docker.repo"
     mode: "0644"
   when: ansible_distribution == "Fedora" and not is_ostree
 
 - name: Configure docker repository on RedHat/CentOS/OracleLinux/AlmaLinux/KylinLinux
-  template:
+  ansible.builtin.template:
     src: "rh_docker.repo.j2"
     dest: "{{ yum_repo_dir }}/docker-ce.repo"
     mode: "0644"

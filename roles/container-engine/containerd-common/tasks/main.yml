@@ -8,7 +8,7 @@
   register: ostree
 
 - name: Containerd-common | set is_ostree
-  set_fact:
+  ansible.builtin.set_fact:
     is_ostree: "{{ ostree.stat.exists }}"
 
 - name: Containerd-common | gather os specific variables

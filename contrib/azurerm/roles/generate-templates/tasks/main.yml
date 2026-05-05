@@ -1,6 +1,6 @@
 ---
 - name: Set base_dir
-  set_fact:
+  ansible.builtin.set_fact:
     base_dir: "{{ playbook_dir }}/.generated/"
 
 - name: Create base_dir
@@ -11,7 +11,7 @@
     mode: "0755"
 
 - name: Store json files in base_dir
-  template:
+  ansible.builtin.template:
     src: "{{ item }}"
     dest: "{{ base_dir }}/{{ item }}"
     mode: "0644"

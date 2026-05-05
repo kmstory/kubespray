@@ -326,7 +326,7 @@ spec:
   selector:
     matchLabels:
       app: ovn-central
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         app: ovn-central
@@ -482,7 +482,7 @@ spec:
     rollingUpdate:
       maxSurge: 1
       maxUnavailable: 0
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         app: ovs

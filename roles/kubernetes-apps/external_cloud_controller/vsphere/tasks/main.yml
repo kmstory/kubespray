@@ -3,7 +3,7 @@
   include_tasks: vsphere-credentials-check.yml
 
 - name: External vSphere Cloud Controller | Generate CPI cloud-config
-  template:
+  ansible.builtin.template:
     src: "{{ item }}.j2"
     dest: "{{ kube_config_dir }}/{{ item }}"
     mode: "0640"
@@ -12,7 +12,7 @@
   when: inventory_hostname == groups['kube_control_plane'][0]
 
 - name: External vSphere Cloud Controller | Generate Manifests
-  template:
+  ansible.builtin.template:
     src: "{{ item }}.j2"
     dest: "{{ kube_config_dir }}/{{ item }}"
     mode: "0644"
@@ -25,7 +25,7 @@
   when: inventory_hostname == groups['kube_control_plane'][0]
 
 - name: External vSphere Cloud Provider Interface | Create a CPI configMap manifest
-  command: "{{ bin_dir }}/kubectl create configmap cloud-config --from-file=vsphere.conf={{ kube_config_dir }}/external-vsphere-cpi-cloud-config -n kube-system --dry-run --save-config -o yaml"
+  ansible.builtin.command: "{{ bin_dir }}/kubectl create configmap cloud-config --from-file=vsphere.conf={{ kube_config_dir }}/external-vsphere-cpi-cloud-config -n kube-system --dry-run --save-config -o yaml"
   register: external_vsphere_configmap_manifest
   when: inventory_hostname == groups['kube_control_plane'][0]
 

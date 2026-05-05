@@ -59,7 +59,7 @@ data:
   nodes-gc-interval: "5m0s"
 
   # If you want to run cilium in debug mode change this value to true
-  debug: "false"
+  ansible.builtin.debug: "false"
   debug-verbose: ""
   metrics-sampling-interval: "5m"
   # The agent can be put into the following three policy enforcement modes
@@ -821,7 +821,7 @@ spec:
     rollingUpdate:
       maxUnavailable: 2
     type: RollingUpdate
-  template:
+  ansible.builtin.template:
     metadata:
       annotations:
         kubectl.kubernetes.io/default-container: cilium-agent
@@ -1314,7 +1314,7 @@ spec:
     rollingUpdate:
       maxUnavailable: 2
     type: RollingUpdate
-  template:
+  ansible.builtin.template:
     metadata:
       annotations:
       labels:
@@ -1490,7 +1490,7 @@ spec:
       maxSurge: 25%
       maxUnavailable: 50%
     type: RollingUpdate
-  template:
+  ansible.builtin.template:
     metadata:
       annotations:
         prometheus.io/port: "9963"

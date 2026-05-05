@@ -18,7 +18,7 @@ spec:
       k8s-app: vsphere-cloud-controller-manager
   updateStrategy:
     type: RollingUpdate
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         k8s-app: vsphere-cloud-controller-manager

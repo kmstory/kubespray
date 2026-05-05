@@ -1,9 +1,13 @@
 ---
 - name: Join Member | Add member to etcd cluster
-  command: "{{ bin_dir }}/etcdctl member add {{ etcd_member_name }} --peer-urls={{ etcd_peer_url }}"
+  become: true
+  ansible.builtin.command: "{{ bin_dir }}/etcdctl member add {{ etcd_member_name
+    }} --peer-urls={{ etcd_peer_url }}"
   register: member_add_result
-  until: member_add_result.rc == 0 or 'Peer URLs already exists' in member_add_result.stderr
-  failed_when: member_add_result.rc != 0 and 'Peer URLs already exists' not in member_add_result.stderr
+  until: member_add_result.rc == 0 or 'Peer URLs already exists' in
+    member_add_result.stderr
+  failed_when: member_add_result.rc != 0 and 'Peer URLs already exists' not in
+    member_add_result.stderr
   retries: "{{ etcd_retries }}"
   delay: "{{ retry_stagger | random + 3 }}"
   environment:
@@ -28,7 +32,9 @@
       {%- endfor -%}
 
 - name: Join Member | Ensure member is in etcd cluster
-  shell: "set -o pipefail && {{ bin_dir }}/etcdctl member list | grep -w {{ etcd_access_address }} >/dev/null"
+  become: true
+  ansible.builtin.shell: "set -o pipefail && {{ bin_dir }}/etcdctl member list |
+    grep -w {{ etcd_access_address }} >/dev/null"
   args:
     executable: /bin/bash
   register: etcd_member_in_cluster
@@ -47,6 +53,7 @@
     ETCDCTL_ENDPOINTS: "{{ etcd_access_addresses }}"
 
 - name: Configure | Ensure etcd is running
+  become: true
   service:
     name: etcd
     state: started

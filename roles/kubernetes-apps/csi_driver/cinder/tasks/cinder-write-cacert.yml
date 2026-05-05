@@ -3,7 +3,7 @@
 # https://github.com/dw/mitogen/issues/663
 
 - name: Cinder CSI Driver | Write cacert file
-  copy:
+  ansible.builtin.copy:
     src: "{{ cinder_cacert }}"
     dest: "{{ kube_config_dir }}/cinder-cacert.pem"
     group: "{{ kube_cert_group }}"

@@ -15,7 +15,7 @@
     mode: "0755"
 
 - name: Local Volume Provisioner | Templates list
-  set_fact:
+  ansible.builtin.set_fact:
     local_volume_provisioner_templates:
       - { name: local-volume-provisioner-ns, file: local-volume-provisioner-ns.yml, type: ns }
       - { name: local-volume-provisioner-sa, file: local-volume-provisioner-sa.yml, type: sa }
@@ -26,7 +26,7 @@
       - { name: local-volume-provisioner-sc, file: local-volume-provisioner-sc.yml, type: sc }
 
 - name: Local Volume Provisioner | Create manifests
-  template:
+  ansible.builtin.template:
     src: "{{ item.file }}.j2"
     dest: "{{ kube_config_dir }}/addons/local_volume_provisioner/{{ item.file }}"
     mode: "0644"

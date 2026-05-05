@@ -10,7 +10,7 @@ spec:
   selector:
     matchLabels:
       app: hcloud-cloud-controller-manager
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         app: hcloud-cloud-controller-manager

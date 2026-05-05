@@ -10,7 +10,7 @@ spec:
   selector:
     matchLabels:
       k8s-app: node-local-dns
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         k8s-app: node-local-dns

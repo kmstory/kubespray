@@ -1,6 +1,6 @@
 ---
 - name: Kubernetes Persistent Volumes | Copy Cinder CSI Storage Class template
-  template:
+  ansible.builtin.template:
     src: "cinder-csi-storage-class.yml.j2"
     dest: "{{ kube_config_dir }}/cinder-csi-storage-class.yml"
     mode: "0644"

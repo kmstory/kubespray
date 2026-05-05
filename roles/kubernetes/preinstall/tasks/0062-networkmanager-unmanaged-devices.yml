@@ -5,8 +5,9 @@
     state: directory
     recurse: true
 
-- name: NetworkManager | Prevent NetworkManager from managing Calico interfaces (cali*/tunl*/vxlan.calico)
-  copy:
+- name: NetworkManager | Prevent NetworkManager from managing Calico interfaces
+    (cali*/tunl*/vxlan.calico)
+  ansible.builtin.copy:
     content: |
       [keyfile]
       unmanaged-devices+=interface-name:cali*;interface-name:tunl*;interface-name:vxlan.calico;interface-name:vxlan-v6.calico
@@ -18,8 +19,9 @@
 
 # TODO: add other network_plugin interfaces
 
-- name: NetworkManager | Prevent NetworkManager from managing K8S interfaces (kube-ipvs0/nodelocaldns)
-  copy:
+- name: NetworkManager | Prevent NetworkManager from managing K8S interfaces
+    (kube-ipvs0/nodelocaldns)
+  ansible.builtin.copy:
     content: |
       [keyfile]
       unmanaged-devices+=interface-name:kube-ipvs0;interface-name:nodelocaldns

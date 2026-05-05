@@ -1,6 +1,6 @@
 ---
 - name: Kubernetes Persistent Volumes | Copy AWS EBS CSI Storage Class template
-  template:
+  ansible.builtin.template:
     src: "aws-ebs-csi-storage-class.yml.j2"
     dest: "{{ kube_config_dir }}/aws-ebs-csi-storage-class.yml"
     mode: "0644"

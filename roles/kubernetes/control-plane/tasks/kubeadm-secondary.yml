@@ -1,13 +1,12 @@
 ---
 - name: Set kubeadm_discovery_address
-  set_fact:
+  ansible.builtin.set_fact:
     # noqa: jinja[spacing]
     kubeadm_discovery_address: >-
-      {%- if "127.0.0.1" in kube_apiserver_endpoint or "localhost" in kube_apiserver_endpoint -%}
-      {{ first_kube_control_plane_address | ansible.utils.ipwrap }}:{{ kube_apiserver_port }}
-      {%- else -%}
-      {{ kube_apiserver_endpoint | regex_replace('https://', '') }}
-      {%- endif %}
+      {%- if "127.0.0.1" in kube_apiserver_endpoint or "localhost" in
+      kube_apiserver_endpoint -%} {{ first_kube_control_plane_address |
+      ansible.utils.ipwrap }}:{{ kube_apiserver_port }} {%- else -%} {{
+      kube_apiserver_endpoint | regex_replace('https://', '') }} {%- endif %}
   tags:
     - facts
 
@@ -17,34 +16,32 @@
   run_once: true
   block:
     - name: Upload certificates so they are fresh and not expired
-      command: >-
-        {{ bin_dir }}/kubeadm init phase
-        --config {{ kube_config_dir }}/kubeadm-config.yaml
-        upload-certs
-        --upload-certs
+      become: true
+      ansible.builtin.command: >-
+        {{ bin_dir }}/kubeadm init phase --config {{ kube_config_dir
+        }}/kubeadm-config.yaml upload-certs --upload-certs
       register: kubeadm_upload_cert
       delegate_to: "{{ first_kube_control_plane }}"
 
     - name: Parse certificate key if not set
-      set_fact:
+      ansible.builtin.set_fact:
         kubeadm_certificate_key: "{{ kubeadm_upload_cert.stdout_lines[-1] | trim }}"
 
 - name: Wait for k8s apiserver
   wait_for:
-    host: "{{ kubeadm_discovery_address | regex_replace('\\]?:\\d+$', '') | regex_replace('^\\[', '') }}"
+    host: "{{ kubeadm_discovery_address | regex_replace('\\]?:\\d+$', '') |
+      regex_replace('^\\[', '') }}"
     port: "{{ kubeadm_discovery_address.split(':')[-1] }}"
     timeout: 180
 
-
 - name: Check already run
-  debug:
+  ansible.builtin.debug:
     msg: "{{ kubeadm_already_run.stat.exists }}"
 
 - name: Reset cert directory
-  shell: >-
-    if [ -f /etc/kubernetes/manifests/kube-apiserver.yaml ]; then
-    {{ bin_dir }}/kubeadm reset -f --cert-dir {{ kube_cert_dir }};
-    fi
+  ansible.builtin.shell: >-
+    if [ -f /etc/kubernetes/manifests/kube-apiserver.yaml ]; then {{ bin_dir
+    }}/kubeadm reset -f --cert-dir {{ kube_cert_dir }}; fi
   environment:
     PATH: "{{ bin_dir }}:{{ ansible_env.PATH }}"
   when:
@@ -53,7 +50,8 @@
     - not kube_external_ca_mode
 
 - name: Get kubeconfig for join discovery process
-  command: "{{ kubectl }} -n kube-public get cm cluster-info -o jsonpath='{.data.kubeconfig}'"
+  ansible.builtin.command: "{{ kubectl }} -n kube-public get cm cluster-info -o
+    jsonpath='{.data.kubeconfig}'"
   register: kubeconfig_file_discovery
   run_once: true
   delegate_to: "{{ groups['kube_control_plane'] | first }}"
@@ -62,7 +60,8 @@
     - kubeadm_already_run is not defined or not kubeadm_already_run.stat.exists
 
 - name: Copy discovery kubeconfig
-  copy:
+  become: true
+  ansible.builtin.copy:
     dest: "{{ kube_config_dir }}/cluster-info-discovery-kubeconfig.yaml"
     content: "{{ kubeconfig_file_discovery.stdout }}"
     owner: "root"
@@ -73,22 +72,25 @@
     - kubeadm_already_run is not defined or not kubeadm_already_run.stat.exists
 
 - name: Create kubeadm ControlPlane config
-  template:
+  become: true
+  ansible.builtin.template:
     src: "kubeadm-controlplane.yaml.j2"
     dest: "{{ kube_config_dir }}/kubeadm-controlplane.yaml"
     mode: "0640"
     backup: true
-    validate: "{{ kubeadm_config_validate_enabled | ternary(bin_dir + '/kubeadm config validate --config %s', omit) }}"
+    validate: "{{ kubeadm_config_validate_enabled | ternary(bin_dir + '/kubeadm
+      config validate --config %s', omit) }}"
   when:
     - inventory_hostname != first_kube_control_plane
     - not kubeadm_already_run.stat.exists
 
 - name: Joining control plane node to the cluster.
-  command: >-
-    {{ bin_dir }}/kubeadm join
-    --config {{ kube_config_dir }}/kubeadm-controlplane.yaml
-    --ignore-preflight-errors={{ kubeadm_ignore_preflight_errors | join(',') }}
-    --skip-phases={{ kubeadm_join_phases_skip | join(',') }}
+  become: true
+  ansible.builtin.command: >-
+    {{ bin_dir }}/kubeadm join --config {{ kube_config_dir
+    }}/kubeadm-controlplane.yaml --ignore-preflight-errors={{
+    kubeadm_ignore_preflight_errors | join(',') }} --skip-phases={{
+    kubeadm_join_phases_skip | join(',') }}
   environment:
     PATH: "{{ bin_dir }}:{{ ansible_env.PATH }}"
   register: kubeadm_join_control_plane
@@ -102,14 +104,14 @@
 - name: Wait for new control plane nodes to be Ready
   when: kubeadm_already_run.stat.exists
   run_once: true
-  command: >
-    {{ kubectl }} get nodes --selector node-role.kubernetes.io/control-plane
-    -o jsonpath-as-json="{.items[*].status.conditions[?(@.type == 'Ready')]}"
+  ansible.builtin.command: >
+    {{ kubectl }} get nodes --selector node-role.kubernetes.io/control-plane -o
+    jsonpath-as-json="{.items[*].status.conditions[?(@.type == 'Ready')]}"
   register: control_plane_node_ready_conditions
   retries: "{{ control_plane_node_become_ready_tries }}"
   delay: 5
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
   until: >
-    control_plane_node_ready_conditions.stdout
-    | from_json | selectattr('status', '==', 'True')
-    | length == (groups['kube_control_plane'] | length)
+    control_plane_node_ready_conditions.stdout | from_json |
+    selectattr('status', '==', 'True') | length == (groups['kube_control_plane']
+    | length)

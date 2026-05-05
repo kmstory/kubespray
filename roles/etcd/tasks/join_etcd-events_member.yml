@@ -1,6 +1,7 @@
 ---
 - name: Join Member | Add member to etcd-events cluster
-  command: "{{ bin_dir }}/etcdctl member add {{ etcd_member_name }} --peer-urls={{ etcd_events_peer_url }}"
+  ansible.builtin.command: "{{ bin_dir }}/etcdctl member add {{ etcd_member_name
+    }} --peer-urls={{ etcd_events_peer_url }}"
   register: member_add_result
   until: member_add_result.rc == 0
   retries: "{{ etcd_retries }}"
@@ -27,7 +28,8 @@
       {%- endfor -%}
 
 - name: Join Member | Ensure member is in etcd-events cluster
-  shell: "set -o pipefail && {{ bin_dir }}/etcdctl member list | grep -w {{ etcd_events_access_address }} >/dev/null"
+  ansible.builtin.shell: "set -o pipefail && {{ bin_dir }}/etcdctl member list |
+    grep -w {{ etcd_events_access_address }} >/dev/null"
   args:
     executable: /bin/bash
   register: etcd_events_member_in_cluster

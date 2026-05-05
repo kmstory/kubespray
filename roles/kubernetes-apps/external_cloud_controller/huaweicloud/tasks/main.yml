@@ -14,13 +14,13 @@
   tags: external-huaweicloud
 
 - name: External huaweicloud Cloud Controller | Get base64 cloud-config
-  set_fact:
+  ansible.builtin.set_fact:
     external_huawei_cloud_config_secret: "{{ lookup('template', 'external-huawei-cloud-config.j2') | b64encode }}"
   when: inventory_hostname == groups['kube_control_plane'][0]
   tags: external-huaweicloud
 
 - name: External Huawei Cloud Controller | Generate Manifests
-  template:
+  ansible.builtin.template:
     src: "{{ item.file }}.j2"
     dest: "{{ kube_config_dir }}/{{ item.file }}"
     group: "{{ kube_cert_group }}"

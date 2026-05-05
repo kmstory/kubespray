@@ -10,7 +10,7 @@ spec:
   selector:
     matchLabels:
       app: csi-cinder-nodeplugin
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         app: csi-cinder-nodeplugin

@@ -1,6 +1,6 @@
 ---
 - name: External Hcloud Cloud Controller | Generate Manifests
-  template:
+  ansible.builtin.template:
     src: "{{ item.file }}.j2"
     dest: "{{ kube_config_dir }}/{{ item.file }}"
     group: "{{ kube_cert_group }}"

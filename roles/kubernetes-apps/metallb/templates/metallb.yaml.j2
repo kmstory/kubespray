@@ -1694,7 +1694,7 @@ spec:
     matchLabels:
       app: metallb
       component: controller
-  template:
+  ansible.builtin.template:
     metadata:
       annotations:
         prometheus.io/port: '{{ metallb_port }}'
@@ -1788,7 +1788,7 @@ spec:
     matchLabels:
       app: metallb
       component: speaker
-  template:
+  ansible.builtin.template:
     metadata:
       annotations:
         prometheus.io/port: '{{ metallb_port }}'

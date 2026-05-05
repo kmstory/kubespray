@@ -1,6 +1,6 @@
 ---
 - name: Kubernetes Persistent Volumes | Copy Azure CSI Storage Class template
-  template:
+  ansible.builtin.template:
     src: "azure-csi-storage-class.yml.j2"
     dest: "{{ kube_config_dir }}/azure-csi-storage-class.yml"
     mode: "0644"

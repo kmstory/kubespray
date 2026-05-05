@@ -6,11 +6,13 @@
   when: etcd_cluster_is_healthy.rc == 0
 
 - name: Set Backup Directory
-  set_fact:
-    etcd_backup_directory: "{{ etcd_backup_prefix }}/etcd-{{ ansible_date_time.date }}_{{ ansible_date_time.time }}"
+  ansible.builtin.set_fact:
+    etcd_backup_directory: "{{ etcd_backup_prefix }}/etcd-{{ ansible_date_time.date
+      }}_{{ ansible_date_time.time }}"
   listen: Restart etcd
 
 - name: Create Backup Directory
+  become: true
   file:
     path: "{{ etcd_backup_directory }}"
     state: directory
@@ -21,6 +23,7 @@
   when: etcd_cluster_is_healthy.rc == 0
 
 - name: Stat etcd v2 data directory
+  become: true
   stat:
     path: "{{ etcd_data_dir }}/member"
     get_attributes: false
@@ -31,11 +34,12 @@
   when: etcd_cluster_is_healthy.rc == 0
 
 - name: Backup etcd v2 data
+  become: true
   when:
     - etcd_data_dir_member.stat.exists
     - etcd_cluster_is_healthy.rc == 0
     - etcd_version is version('3.6.0', '<')
-  command: >-
+  ansible.builtin.command: >-
     {{ bin_dir }}/etcdctl backup
       --data-dir {{ etcd_data_dir }}
       --backup-dir {{ etcd_backup_directory }}
@@ -48,7 +52,8 @@
   listen: Restart etcd
 
 - name: Backup etcd v3 data
-  command: >-
+  become: true
+  ansible.builtin.command: >-
     {{ bin_dir }}/etcdctl
       snapshot save {{ etcd_backup_directory }}/snapshot.db
   environment:

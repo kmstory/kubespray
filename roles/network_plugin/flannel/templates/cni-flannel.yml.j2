@@ -64,7 +64,7 @@ spec:
   selector:
     matchLabels:
       app: flannel
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         tier: node

@@ -12,7 +12,7 @@ spec:
       app: hcloud-cloud-controller-manager
   updateStrategy:
     type: RollingUpdate
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         app: hcloud-cloud-controller-manager

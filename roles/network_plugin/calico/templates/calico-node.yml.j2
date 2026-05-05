@@ -17,7 +17,7 @@ spec:
     type: RollingUpdate
     rollingUpdate:
       maxUnavailable: 1
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         k8s-app: calico-node

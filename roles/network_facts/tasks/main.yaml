@@ -22,7 +22,7 @@
     _ips:
       - "{{ _ipv4 if ipv4_stack }}"
       - "{{ _ipv6 if ipv6_stack }}"
-  set_fact:
+  ansible.builtin.set_fact:
     cacheable: true
     main_access_ip: "{{ _access_ipv4 if ipv4_stack else _access_ipv6 }}"
     main_ip: "{{ _ipv4 if ipv4_stack else _ipv6  }}"
@@ -58,6 +58,6 @@
       - "{{ kube_pods_subnets }}"
       - svc
       - "svc.{{ dns_domain }}"
-  set_fact:
+  ansible.builtin.set_fact:
     no_proxy: "{{ no_proxy_prepare | select | flatten | unique | join(',') }}"
   run_once: true

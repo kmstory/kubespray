@@ -1,10 +1,12 @@
 ---
 - name: User | Create User Group
+  become: true
   group:
     name: "{{ user.group | default(user.name) }}"
     system: "{{ user.system | default(omit) }}"
 
 - name: User | Create User
+  become: true
   user:
     comment: "{{ user.comment | default(omit) }}"
     create_home: "{{ user.create_home | default(omit) }}"

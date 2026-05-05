@@ -3,8 +3,10 @@
   import_tasks: load_vars.yml
 
 - name: CRI-O | Kubic repo name for debian os family
-  set_fact:
-    crio_kubic_debian_repo_name: "{{ ((ansible_distribution == 'Ubuntu') | ternary('x', '')) ~ ansible_distribution ~ '_' ~ ansible_distribution_version }}"
+  ansible.builtin.set_fact:
+    crio_kubic_debian_repo_name: "{{ ((ansible_distribution == 'Ubuntu') |
+      ternary('x', '')) ~ ansible_distribution ~ '_' ~
+      ansible_distribution_version }}"
   when: ansible_os_family == "Debian"
   tags:
     - reset_crio
@@ -19,7 +21,8 @@
 
 - name: CRI-O | Remove cri-o apt repo
   apt_repository:
-    repo: "deb {{ crio_download_crio }}v{{ crio_version }}/{{ crio_kubic_debian_repo_name }}/ /"
+    repo: "deb {{ crio_download_crio }}v{{ crio_version }}/{{
+      crio_kubic_debian_repo_name }}/ /"
     state: absent
     filename: devel-kubic-libcontainers-stable-cri-o
   when: crio_kubic_debian_repo_name is defined
@@ -45,7 +48,7 @@
     - reset_crio
 
 - name: CRI-O | Run yum-clean-metadata
-  command: yum clean metadata
+  ansible.builtin.command: yum clean metadata
   when:
     - ansible_os_family == "RedHat"
   tags:

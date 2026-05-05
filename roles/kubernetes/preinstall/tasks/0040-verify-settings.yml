@@ -1,8 +1,12 @@
 ---
 - name: Stop if any host not in '--limit' does not have a fact cache
   vars:
-    uncached_hosts: "{{ hostvars | dict2items | selectattr('value.ansible_default_ipv6', 'undefined') | selectattr('value.ansible_default_ipv4', 'undefined') | map(attribute='key') }}"
-    excluded_hosts: "{{ groups['k8s_cluster'] | difference(query('inventory_hostnames', ansible_limit)) }}"
+    uncached_hosts: "{{ hostvars | dict2items |
+      selectattr('value.ansible_default_ipv6', 'undefined') |
+      selectattr('value.ansible_default_ipv4', 'undefined') |
+      map(attribute='key') }}"
+    excluded_hosts: "{{ groups['k8s_cluster'] |
+      difference(query('inventory_hostnames', ansible_limit)) }}"
   assert:
     that: uncached_hosts | intersect(excluded_hosts) == []
     fail_msg: |
@@ -20,7 +24,8 @@
 
 - name: Stop if the os does not support
   assert:
-    that: (allow_unsupported_distribution_setup | default(false)) or ansible_distribution in supported_os_distributions
+    that: (allow_unsupported_distribution_setup | default(false)) or
+      ansible_distribution in supported_os_distributions
     msg: "{{ ansible_distribution }} is not a known OS"
   when: not ignore_assert_errors
 
@@ -41,20 +46,21 @@
 # This command will fail if cgroups are not enabled on the node.
 # For reference: https://kubernetes.io/docs/concepts/architecture/cgroups/#check-cgroup-version
 - name: Stop if cgroups are not enabled on nodes
-  command: stat -fc %T /sys/fs/cgroup/
+  ansible.builtin.command: stat -fc %T /sys/fs/cgroup/
   changed_when: false
   when: not ignore_assert_errors
 
 - name: Stop if ip var does not match local ips
   assert:
     that: (ip in ansible_all_ipv4_addresses) or (ip in ansible_all_ipv6_addresses)
-    msg: "IPv4: '{{ ansible_all_ipv4_addresses }}' and IPv6: '{{ ansible_all_ipv6_addresses }}' do not contain '{{ ip }}'"
+    msg: "IPv4: '{{ ansible_all_ipv4_addresses }}' and IPv6: '{{
+      ansible_all_ipv6_addresses }}' do not contain '{{ ip }}'"
   when:
     - not ignore_assert_errors
     - ip is defined
 
 - name: Stop if access_ip is not pingable
-  command: ping -c1 {{ main_access_ip }}
+  ansible.builtin.command: ping -c1 {{ main_access_ip }}
   when:
     - main_access_ip is defined
     - not ignore_assert_errors
@@ -77,8 +83,10 @@
 
 - name: Stop if bad hostname
   assert:
-    that: inventory_hostname is match("[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$")
-    msg: "Hostname must consist of lower case alphanumeric characters, '.' or '-', and must start and end with an alphanumeric character"
+    that: inventory_hostname is
+      match("[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$")
+    msg: "Hostname must consist of lower case alphanumeric characters, '.' or '-',
+      and must start and end with an alphanumeric character"
   when: not ignore_assert_errors
 
 - name: Stop if /etc/resolv.conf has no configured nameservers

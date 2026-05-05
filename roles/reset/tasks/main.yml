@@ -53,7 +53,7 @@
   register: crictl
 
 - name: Reset | stop all cri containers
-  shell: "set -o pipefail && {{ bin_dir }}/crictl ps -q | xargs -r {{ bin_dir }}/crictl -t 60s stop -t {{ cri_stop_containers_grace_period }}"
+  ansible.builtin.shell: "set -o pipefail && {{ bin_dir }}/crictl ps -q | xargs -r {{ bin_dir }}/crictl -t 60s stop -t {{ cri_stop_containers_grace_period }}"
   args:
     executable: /bin/bash
   register: remove_all_cri_containers
@@ -70,7 +70,7 @@
   ignore_errors: true  # noqa ignore-errors
 
 - name: Reset | force remove all cri containers
-  command: "{{ bin_dir }}/crictl rm -a -f"
+  ansible.builtin.command: "{{ bin_dir }}/crictl rm -a -f"
   register: remove_all_cri_containers
   retries: 5
   until: remove_all_cri_containers.rc == 0
@@ -95,13 +95,13 @@
   when: container_manager == "crio"
 
 - name: Reset | forcefully wipe CRI-O's container and image storage
-  command: "crio wipe -f"
+  ansible.builtin.command: "crio wipe -f"
   failed_when: false
   tags: [ crio ]
   when: container_manager == "crio"
 
 - name: Reset | stop all cri pods
-  shell: "set -o pipefail && {{ bin_dir }}/crictl pods -q | xargs -r {{ bin_dir }}/crictl -t 60s stopp"
+  ansible.builtin.shell: "set -o pipefail && {{ bin_dir }}/crictl pods -q | xargs -r {{ bin_dir }}/crictl -t 60s stopp"
   args:
     executable: /bin/bash
   register: remove_all_cri_containers
@@ -167,7 +167,7 @@
   when: services_removed_secondary.changed
 
 - name: Reset | gather mounted kubelet dirs
-  shell: set -o pipefail && mount | grep /var/lib/kubelet/ | awk '{print $3}' | tac
+  ansible.builtin.shell: set -o pipefail && mount | grep /var/lib/kubelet/ | awk '{print $3}' | tac
   args:
     executable: /bin/bash
   check_mode: false
@@ -178,7 +178,7 @@
     - mounts
 
 - name: Reset | unmount kubelet dirs
-  command: umount -f {{ item }}
+  ansible.builtin.command: umount -f {{ item }}
   with_items: "{{ mounted_dirs.stdout_lines }}"
   register: umount_dir
   when: mounted_dirs
@@ -214,7 +214,7 @@
     - iptables
 
 - name: Delete IPv4 user-defined chains # noqa command-instead-of-module
-  command: iptables -X
+  ansible.builtin.command: iptables -X
   when: flush_iptables | bool and ipv4_stack
   tags:
     - iptables
@@ -247,13 +247,13 @@
     - ip6tables
 
 - name: Delete IPv6 user-defined chains # noqa command-instead-of-module
-  command: ip6tables -X
+  ansible.builtin.command: ip6tables -X
   when: flush_iptables | bool and ipv6_stack
   tags:
     - ip6tables
 
 - name: Clear IPVS virtual server table
-  command: "ipvsadm -C"
+  ansible.builtin.command: "ipvsadm -C"
   ignore_errors: true  # noqa ignore-errors
   when:
     - kube_proxy_mode == 'ipvs' and 'k8s_cluster' in group_names
@@ -267,7 +267,7 @@
   register: kube_ipvs0
 
 - name: Reset | Remove kube-ipvs0
-  command: "ip link del kube-ipvs0"
+  ansible.builtin.command: "ip link del kube-ipvs0"
   when:
     - kube_proxy_mode == 'ipvs'
     - kube_ipvs0.stat.exists
@@ -281,7 +281,7 @@
   register: nodelocaldns_device
 
 - name: Reset | Remove nodelocaldns
-  command: "ip link del nodelocaldns"
+  ansible.builtin.command: "ip link del nodelocaldns"
   when:
     - enable_nodelocaldns | default(false) | bool
     - nodelocaldns_device.stat.exists
@@ -295,7 +295,7 @@
   register: var_lib_kubelet_directory
 
 - name: Reset | Find files/dirs with immutable flag in /var/lib/kubelet
-  command: lsattr -laR /var/lib/kubelet/
+  ansible.builtin.command: lsattr -laR /var/lib/kubelet/
   become: true
   register: var_lib_kubelet_files_dirs_w_attrs
   changed_when: false

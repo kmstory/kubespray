@@ -6,7 +6,7 @@
   include_tasks: update-node.yml
 
 - name: Calico-rr | Set label for route reflector
-  command: >-
+  ansible.builtin.command: >-
     {{ bin_dir }}/calicoctl.sh label node {{ inventory_hostname }}
     'i-am-a-route-reflector=true' --overwrite
   changed_when: false

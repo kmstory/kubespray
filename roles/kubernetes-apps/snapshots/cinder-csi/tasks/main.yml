@@ -1,6 +1,6 @@
 ---
 - name: Kubernetes Snapshots | Copy Cinder CSI Snapshot Class template
-  template:
+  ansible.builtin.template:
     src: "cinder-csi-snapshot-class.yml.j2"
     dest: "{{ kube_config_dir }}/cinder-csi-snapshot-class.yml"
     mode: "0644"

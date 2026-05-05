@@ -10,7 +10,7 @@ spec:
     matchLabels:
       app: ebs-csi-node
       app.kubernetes.io/name: aws-ebs-csi-driver
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         app: ebs-csi-node

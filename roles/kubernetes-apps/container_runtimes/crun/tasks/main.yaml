@@ -1,7 +1,7 @@
 ---
 
 - name: Crun | Copy runtime class manifest
-  template:
+  ansible.builtin.template:
     src: runtimeclass-crun.yml
     dest: "{{ kube_config_dir }}/runtimeclass-crun.yml"
     mode: "0664"

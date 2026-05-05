@@ -8,5 +8,5 @@
   register: device_remains
 
 - name: "Reset | remove network device {{ iface }}"
-  command: "ip link del {{ iface }}"
+  ansible.builtin.command: "ip link del {{ iface }}"
   when: device_remains.stat.exists

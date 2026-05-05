@@ -1,13 +1,14 @@
 ---
 - name: Set kubelet api version to v1beta1
-  set_fact:
+  ansible.builtin.set_fact:
     kubeletConfig_api_version: v1beta1
   tags:
     - kubelet
     - kubeadm
 
 - name: Write kubelet environment config file (kubeadm)
-  template:
+  become: true
+  ansible.builtin.template:
     src: "kubelet.env.{{ kubeletConfig_api_version }}.j2"
     dest: "{{ kube_config_dir }}/kubelet.env"
     setype: "{{ (preinstall_selinux_state != 'disabled') | ternary('etc_t', omit) }}"
@@ -19,7 +20,8 @@
     - kubeadm
 
 - name: Write kubelet config file
-  template:
+  become: true
+  ansible.builtin.template:
     src: "kubelet-config.{{ kubeletConfig_api_version }}.yaml.j2"
     dest: "{{ kube_config_dir }}/kubelet-config.yaml"
     mode: "0600"
@@ -29,12 +31,14 @@
     - kubeadm
 
 - name: Write kubelet systemd init file
-  template:
+  become: true
+  ansible.builtin.template:
     src: "kubelet.service.j2"
     dest: "/etc/systemd/system/kubelet.service"
     backup: true
     mode: "0600"
-    validate: "sh -c '[ -f /usr/bin/systemd/system/factory-reset.target ] || exit 0 && systemd-analyze verify %s:kubelet.service'"
+    validate: "sh -c '[ -f /usr/bin/systemd/system/factory-reset.target ] || exit 0
+      && systemd-analyze verify %s:kubelet.service'"
     # FIXME: check that systemd version >= 250 (factory-reset.target was introduced in that release)
     # Remove once we drop support for systemd < 250
   notify: Node | restart kubelet
@@ -46,6 +50,7 @@
   meta: flush_handlers
 
 - name: Enable kubelet
+  become: true
   service:
     name: kubelet
     enabled: true

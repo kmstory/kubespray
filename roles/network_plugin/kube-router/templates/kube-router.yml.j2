@@ -16,7 +16,7 @@ spec:
     matchLabels:
       k8s-app: kube-router
       tier: node
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         k8s-app: kube-router

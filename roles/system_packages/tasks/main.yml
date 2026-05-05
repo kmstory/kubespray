@@ -6,7 +6,7 @@
       - pkg_mgr
 
 - name: Update package management cache (zypper) - SUSE
-  command: zypper -n --gpg-auto-import-keys ref
+  ansible.builtin.command: zypper -n --gpg-auto-import-keys ref
   register: make_cache_output
   until: make_cache_output is succeeded
   retries: 4

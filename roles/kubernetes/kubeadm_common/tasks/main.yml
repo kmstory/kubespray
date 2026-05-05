@@ -17,7 +17,7 @@
   register: existing_kubeadm_patches
 
 - name: Kubeadm | Copy kubeadm patches from inventory files
-  copy:
+  ansible.builtin.copy:
     content: "{{ item.patch | to_yaml }}"
     dest: "{{ kubeadm_patches_dir }}/{{ item.target }}{{ suffix }}+{{ item.type | d('strategic') }}.yaml"
     owner: "root"

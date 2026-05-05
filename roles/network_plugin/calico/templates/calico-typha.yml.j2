@@ -46,7 +46,7 @@ spec:
   selector:
     matchLabels:
       k8s-app: calico-typha
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         k8s-app: calico-typha

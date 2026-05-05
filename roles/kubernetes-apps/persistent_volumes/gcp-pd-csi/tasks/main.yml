@@ -1,6 +1,6 @@
 ---
 - name: Kubernetes Persistent Volumes | Copy GCP PD CSI Storage Class template
-  template:
+  ansible.builtin.template:
     src: "gcp-pd-csi-storage-class.yml.j2"
     dest: "{{ kube_config_dir }}/gcp-pd-csi-storage-class.yml"
     mode: "0644"

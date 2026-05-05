@@ -48,7 +48,7 @@ spec:
       apiserver: "true"
   strategy:
     type: Recreate
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         apiserver: "true"

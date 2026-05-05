@@ -9,7 +9,7 @@ spec:
   selector:
     matchLabels:
       app: csi-upcloud-controller
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         app: csi-upcloud-controller

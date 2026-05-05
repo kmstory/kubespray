@@ -1,5 +1,6 @@
 ---
 - name: Configure dhclient to supersede search/domain/nameservers
+  become: true
   blockinfile:
     # 1 is the 2nd item of a tuple in items()
     block: |-
@@ -20,7 +21,8 @@
   notify: Preinstall | propagate resolvconf to k8s components
 
 - name: Configure dhclient hooks for resolv.conf (non-RH)
-  template:
+  become: true
+  ansible.builtin.template:
     src: dhclient_dnsupdate.sh.j2
     dest: "{{ dhclienthookfile }}"
     owner: root
@@ -29,7 +31,8 @@
   when: ansible_os_family not in [ "RedHat", "Suse" ]
 
 - name: Configure dhclient hooks for resolv.conf (RH-only)
-  template:
+  become: true
+  ansible.builtin.template:
     src: dhclient_dnsupdate_rh.sh.j2
     dest: "{{ dhclienthookfile }}"
     owner: root

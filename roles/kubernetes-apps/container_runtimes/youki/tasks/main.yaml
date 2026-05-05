@@ -1,7 +1,7 @@
 ---
 
 - name: Youki | Copy runtime class manifest
-  template:
+  ansible.builtin.template:
     src: runtimeclass-youki.yml
     dest: "{{ kube_config_dir }}/runtimeclass-youki.yml"
     mode: "0664"

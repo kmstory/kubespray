@@ -9,7 +9,7 @@
     - not ignore_assert_errors
 
 - name: Flannel | Create Flannel manifests
-  template:
+  ansible.builtin.template:
     src: "{{ item.file }}.j2"
     dest: "{{ kube_config_dir }}/{{ item.file }}"
     mode: "0644"

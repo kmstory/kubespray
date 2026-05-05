@@ -8,7 +8,7 @@
   register: ostree
 
 - name: Runc | set is_ostree
-  set_fact:
+  ansible.builtin.set_fact:
     is_ostree: "{{ ostree.stat.exists }}"
 
 - name: Runc | Uninstall runc package managed by package manager
@@ -33,7 +33,8 @@
     download: "{{ download_defaults | combine(downloads.runc) }}"
 
 - name: Copy runc binary from download dir
-  copy:
+  become: true
+  ansible.builtin.copy:
     src: "{{ downloads.runc.dest }}"
     dest: "{{ runc_bin_dir }}/runc"
     mode: "0755"

@@ -12,7 +12,7 @@ spec:
     matchLabels:
       k8s-app: local-volume-provisioner
       version: {{ local_volume_provisioner_image_tag }}
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         k8s-app: local-volume-provisioner

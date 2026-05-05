@@ -1,10 +1,12 @@
 ---
 - name: Kubelet | reload systemd
+  become: true
   systemd_service:
     daemon_reload: true
   listen: Node | restart kubelet
 
 - name: Kubelet | restart kubelet
+  become: true
   service:
     name: kubelet
     state: restarted

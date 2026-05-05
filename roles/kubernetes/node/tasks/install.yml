@@ -1,6 +1,7 @@
 ---
 - name: Install | Copy kubeadm binary from download dir
-  copy:
+  become: true
+  ansible.builtin.copy:
     src: "{{ downloads.kubeadm.dest }}"
     dest: "{{ bin_dir }}/kubeadm"
     mode: "0755"
@@ -11,7 +12,8 @@
     - not ('kube_control_plane' in group_names)
 
 - name: Install | Copy kubelet binary from download dir
-  copy:
+  become: true
+  ansible.builtin.copy:
     src: "{{ downloads.kubelet.dest }}"
     dest: "{{ bin_dir }}/kubelet"
     mode: "0755"

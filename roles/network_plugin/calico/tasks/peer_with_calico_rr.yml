@@ -1,6 +1,7 @@
 ---
 - name: Calico | Set label for groups nodes
-  command: "{{ bin_dir }}/calicoctl.sh label node  {{ inventory_hostname }} calico-group-id={{ calico_group_id }} --overwrite"
+  ansible.builtin.command: "{{ bin_dir }}/calicoctl.sh label node  {{
+    inventory_hostname }} calico-group-id={{ calico_group_id }} --overwrite"
   changed_when: false
   register: calico_group_id_label
   until: calico_group_id_label is succeeded
@@ -16,12 +17,9 @@
     stdin: "{{ stdin is string | ternary(stdin, stdin | to_json) }}"
   vars:
     stdin: >
-      {"apiVersion": "projectcalico.org/v3",
-      "kind": "BGPPeer",
-      "metadata": {
+      {"apiVersion": "projectcalico.org/v3", "kind": "BGPPeer", "metadata": {
         "name": "{{ calico_rr_id }}-to-node"
-      },
-      "spec": {
+      }, "spec": {
         "peerSelector": "calico-rr-id == '{{ calico_rr_id }}'",
         "nodeSelector": "calico-group-id == '{{ calico_group_id }}'"
       }}
@@ -41,12 +39,9 @@
     stdin: "{{ stdin is string | ternary(stdin, stdin | to_json) }}"
   vars:
     stdin: >
-      {"apiVersion": "projectcalico.org/v3",
-      "kind": "BGPPeer",
-      "metadata": {
+      {"apiVersion": "projectcalico.org/v3", "kind": "BGPPeer", "metadata": {
         "name": "peer-to-rrs"
-      },
-      "spec": {
+      }, "spec": {
         "nodeSelector": "!has(i-am-a-route-reflector)",
         "peerSelector": "has(i-am-a-route-reflector)"
       }}
@@ -67,12 +62,9 @@
     stdin: "{{ stdin is string | ternary(stdin, stdin | to_json) }}"
   vars:
     stdin: >
-      {"apiVersion": "projectcalico.org/v3",
-      "kind": "BGPPeer",
-      "metadata": {
+      {"apiVersion": "projectcalico.org/v3", "kind": "BGPPeer", "metadata": {
         "name": "rr-mesh"
-      },
-      "spec": {
+      }, "spec": {
         "nodeSelector": "has(i-am-a-route-reflector)",
         "peerSelector": "has(i-am-a-route-reflector)"
       }}

@@ -11,7 +11,7 @@
     - scheduler_plugins
 
 - name: Scheduler Plugins | Create manifests
-  template:
+  ansible.builtin.template:
     src: "{{ item.file }}.j2"
     dest: "{{ kube_config_dir }}/scheduler-plugins/{{ item.file }}"
     mode: "0644"
@@ -44,7 +44,7 @@
     - scheduler_plugins
 
 - name: Scheduler Plugins | Wait for controller pods to be ready
-  command: "{{ kubectl }} -n {{ scheduler_plugins_namespace }} get pods -l app=scheduler-plugins-controller -o jsonpath='{.items[?(@.status.containerStatuses[0].ready==false)].metadata.name}'"   # noqa ignore-errors
+  ansible.builtin.command: "{{ kubectl }} -n {{ scheduler_plugins_namespace }} get pods -l app=scheduler-plugins-controller -o jsonpath='{.items[?(@.status.containerStatuses[0].ready==false)].metadata.name}'"   # noqa ignore-errors
   register: controller_pods_not_ready
   until: controller_pods_not_ready.stdout.find("scheduler-plugins-controller")==-1
   retries: 30
@@ -56,7 +56,7 @@
     - scheduler_plugins
 
 - name: Scheduler Plugins | Wait for scheduler pods to be ready
-  command: "{{ kubectl }} -n {{ scheduler_plugins_namespace }} get pods -l component=scheduler -o jsonpath='{.items[?(@.status.containerStatuses[0].ready==false)].metadata.name}'"   # noqa ignore-errors
+  ansible.builtin.command: "{{ kubectl }} -n {{ scheduler_plugins_namespace }} get pods -l component=scheduler -o jsonpath='{.items[?(@.status.containerStatuses[0].ready==false)].metadata.name}'"   # noqa ignore-errors
   register: scheduler_pods_not_ready
   until: scheduler_pods_not_ready.stdout.find("scheduler-plugins-scheduler")==-1
   retries: 30

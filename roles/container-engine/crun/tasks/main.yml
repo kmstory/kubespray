@@ -5,7 +5,7 @@
     download: "{{ download_defaults | combine(downloads.crun) }}"
 
 - name: Copy crun binary from download dir
-  copy:
+  ansible.builtin.copy:
     src: "{{ downloads.crun.dest }}"
     dest: "{{ bin_dir }}/crun"
     mode: "0755"

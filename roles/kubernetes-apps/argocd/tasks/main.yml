@@ -15,7 +15,7 @@
   delegate_to: "{{ inventory_hostname }}"
 
 - name: Kubernetes Apps | Set ArgoCD template list
-  set_fact:
+  ansible.builtin.set_fact:
     argocd_templates:
       - name: namespace
         file: argocd-namespace.yml
@@ -51,7 +51,7 @@
 
 - name: Kubernetes Apps | Set ArgoCD namespace for remote manifests
   become: true
-  command: |
+  ansible.builtin.command: |
     {{ bin_dir }}/yq eval-all -i '.metadata.namespace="{{ argocd_namespace }}"' {{ kube_config_dir }}/{{ item.file }}
   with_items: "{{ argocd_templates | selectattr('download', 'defined') | list }}"
   loop_control:
@@ -61,7 +61,7 @@
 
 - name: Kubernetes Apps | Create ArgoCD manifests from templates
   become: true
-  template:
+  ansible.builtin.template:
     src: "{{ item.file }}.j2"
     dest: "{{ kube_config_dir }}/{{ item.file }}"
     mode: "0644"
@@ -85,7 +85,7 @@
 # https://github.com/argoproj/argo-cd/blob/master/docs/faq.md#i-forgot-the-admin-password-how-do-i-reset-it
 - name: Kubernetes Apps | Set ArgoCD custom admin password
   become: true
-  shell: |
+  ansible.builtin.shell: |
     {{ bin_dir }}/kubectl --kubeconfig /etc/kubernetes/admin.conf -n {{ argocd_namespace }} patch secret argocd-secret -p \
       '{
         "stringData": {

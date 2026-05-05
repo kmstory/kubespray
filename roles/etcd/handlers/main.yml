@@ -3,6 +3,7 @@
   import_tasks: backup.yml
 
 - name: Restart etcd
+  become: true
   systemd_service:
     name: etcd
     state: restarted
@@ -14,6 +15,7 @@
   # means the cluster will keep quorum and stay available
 
 - name: Restart etcd-events
+  become: true
   systemd_service:
     name: etcd-events
     state: restarted
@@ -23,6 +25,7 @@
   throttle: "{{ groups['etcd'] | length // 2 }}"
 
 - name: Wait for etcd up
+  become: true
   uri:
     url: "https://{% if 'etcd' in group_names %}{{ etcd_address | ansible.utils.ipwrap }}{% else %}127.0.0.1{% endif %}:2379/health"
     validate_certs: false
@@ -50,5 +53,5 @@
   listen: Restart etcd-events
 
 - name: Set etcd_secret_changed
-  set_fact:
+  ansible.builtin.set_fact:
     etcd_secret_changed: true

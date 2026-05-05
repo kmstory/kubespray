@@ -1,16 +1,16 @@
 ---
 - name: Test tunl0 routes
-  command: "/sbin/ip route"
+  ansible.builtin.command: "/sbin/ip route"
   register: routes
-  failed_when: routes.stdout_lines
-    | select('contains', '/' ~ calico_pool_blocksize|d(26))
-    | select('contains', 'tunl0') | length == 0
+  failed_when: routes.stdout_lines | select('contains', '/' ~
+    calico_pool_blocksize|d(26)) | select('contains', 'tunl0') | length == 0
   when:
     - ('kube_node' in group_names)
     - (calico_ipip_mode is defined and calico_ipip_mode != 'Never')
     - kube_network_plugin | default('calico') == 'calico'
 
-- import_role:  # noqa name[missing]
+- import_role:
+    # noqa name[missing]
     name: cluster-dump
 
 - name: Create macvlan network conf
@@ -56,7 +56,7 @@
     - kube_network_plugin_multus | default(false) | bool
 
 - name: Check secondary macvlan interface
-  command: "{{ bin_dir }}/kubectl exec samplepod -- ip addr show dev net1"
+  ansible.builtin.command: "{{ bin_dir }}/kubectl exec samplepod -- ip addr show dev net1"
   register: output
   until: output.rc == 0
   retries: 90

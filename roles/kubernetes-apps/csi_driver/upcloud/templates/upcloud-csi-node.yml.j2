@@ -7,7 +7,7 @@ spec:
   selector:
     matchLabels:
       app: csi-upcloud-node
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         app: csi-upcloud-node

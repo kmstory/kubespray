@@ -24,14 +24,14 @@
     state: hard
     force: true
   loop:
-    - {s: "{{ kube_etcd_cacert_file }}", d: "ca_cert.crt"}
-    - {s: "{{ kube_etcd_cert_file }}", d: "cert.crt"}
-    - {s: "{{ kube_etcd_key_file }}", d: "key.pem"}
+    - { s: "{{ kube_etcd_cacert_file }}", d: "ca_cert.crt" }
+    - { s: "{{ kube_etcd_cert_file }}", d: "cert.crt" }
+    - { s: "{{ kube_etcd_key_file }}", d: "key.pem" }
   when:
     - cilium_identity_allocation_mode == "kvstore"
 
 - name: Cilium | Render values
-  template:
+  ansible.builtin.template:
     src: values.yaml.j2
     dest: "{{ kube_config_dir }}/cilium-values.yaml"
     mode: "0644"
@@ -39,7 +39,7 @@
     - inventory_hostname == groups['kube_control_plane'][0]
 
 - name: Cilium | Copy extra values
-  copy:
+  ansible.builtin.copy:
     content: "{{ cilium_extra_values | to_nice_yaml(indent=2) }}"
     dest: "{{ kube_config_dir }}/cilium-extra-values.yaml"
     mode: "0644"
@@ -47,7 +47,7 @@
     - inventory_hostname == groups['kube_control_plane'][0]
 
 - name: Cilium | Copy Ciliumcli binary from download dir
-  copy:
+  ansible.builtin.copy:
     src: "{{ local_release_dir }}/cilium"
     dest: "{{ bin_dir }}/cilium"
     mode: "0755"

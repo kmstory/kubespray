@@ -1,6 +1,6 @@
 ---
 - name: Remove-node | Delete node
-  command: "{{ kubectl }} delete node {{ kube_override_hostname }}"
+  ansible.builtin.command: "{{ kubectl }} delete node {{ kube_override_hostname }}"
   delegate_to: "{{ groups['kube_control_plane'] | first }}"
   when:
     - groups['kube_control_plane'] | length > 0

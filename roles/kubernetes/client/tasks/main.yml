@@ -1,6 +1,6 @@
 ---
 - name: Set external kube-apiserver endpoint
-  set_fact:
+  ansible.builtin.set_fact:
     # noqa: jinja[spacing]
     external_apiserver_address: >-
       {%- if loadbalancer_apiserver is defined and loadbalancer_apiserver.address is defined -%}
@@ -27,7 +27,7 @@
     state: directory
 
 - name: Write admin kubeconfig to current/ansible become user home
-  copy:
+  ansible.builtin.copy:
     src: "{{ kube_config_dir }}/admin.conf"
     dest: "{{ ansible_env.HOME | default('/root') }}/.kube/config"
     remote_src: true
@@ -98,7 +98,7 @@
   when: kubectl_localhost
 
 - name: Create helper script kubectl.sh on ansible host
-  copy:
+  ansible.builtin.copy:
     content: |
       #!/bin/bash
       ${BASH_SOURCE%/*}/kubectl --kubeconfig=${BASH_SOURCE%/*}/admin.conf "$@"

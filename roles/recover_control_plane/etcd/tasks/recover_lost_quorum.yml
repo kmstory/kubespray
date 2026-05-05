@@ -1,6 +1,6 @@
 ---
 - name: Save etcd snapshot
-  command: "{{ bin_dir }}/etcdctl snapshot save /tmp/snapshot.db"
+  ansible.builtin.command: "{{ bin_dir }}/etcdctl snapshot save /tmp/snapshot.db"
   environment:
     ETCDCTL_CERT: "{{ etcd_cert_dir }}/admin-{{ inventory_hostname }}.pem"
     ETCDCTL_KEY: "{{ etcd_cert_dir }}/admin-{{ inventory_hostname }}-key.pem"
@@ -10,7 +10,7 @@
   when: etcd_snapshot is not defined
 
 - name: Transfer etcd snapshot to host
-  copy:
+  ansible.builtin.copy:
     src: "{{ etcd_snapshot }}"
     dest: /tmp/snapshot.db
     mode: "0640"
@@ -26,8 +26,12 @@
     path: "{{ etcd_data_dir }}"
     state: absent
 
-- name: Restore etcd snapshot  # noqa command-instead-of-shell
-  shell: "{{ bin_dir }}/etcdctl snapshot restore /tmp/snapshot.db --name {{ etcd_member_name }} --initial-cluster {{ etcd_member_name }}={{ etcd_peer_url }} --initial-cluster-token k8s_etcd --initial-advertise-peer-urls {{ etcd_peer_url }} --data-dir {{ etcd_data_dir }}"
+- name: Restore etcd snapshot # noqa command-instead-of-shell
+  ansible.builtin.shell: "{{ bin_dir }}/etcdctl snapshot restore /tmp/snapshot.db
+    --name {{ etcd_member_name }} --initial-cluster {{ etcd_member_name }}={{
+    etcd_peer_url }} --initial-cluster-token k8s_etcd
+    --initial-advertise-peer-urls {{ etcd_peer_url }} --data-dir {{
+    etcd_data_dir }}"
   environment:
     ETCDCTL_CERT: "{{ etcd_cert_dir }}/admin-{{ inventory_hostname }}.pem"
     ETCDCTL_KEY: "{{ etcd_cert_dir }}/admin-{{ inventory_hostname }}-key.pem"
@@ -51,7 +55,7 @@
   replace:
     path: /etc/etcd.env
     regexp: "^(ETCD_INITIAL_CLUSTER=).*"
-    replace: '\1{{ etcd_member_name }}={{ etcd_peer_url }}'
+    replace: "\\1{{ etcd_member_name }}={{ etcd_peer_url }}"
 
 - name: Start etcd
   systemd_service:

@@ -18,7 +18,7 @@ spec:
     matchLabels:
       k8s-app: registry
       version: v{{ registry_image_tag }}
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         k8s-app: registry

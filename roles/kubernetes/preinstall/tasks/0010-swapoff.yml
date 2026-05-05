@@ -18,9 +18,10 @@
   when: fstab_file.stat.exists
 
 - name: Mask swap.target (persist swapoff)
+  become: true
   ansible.builtin.systemd_service:
     name: swap.target
     masked: true
 
 - name: Disable swap
-  command: /sbin/swapoff -a
+  ansible.builtin.command: /sbin/swapoff -a

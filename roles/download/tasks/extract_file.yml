@@ -1,5 +1,6 @@
 ---
 - name: Extract_file | Unpacking archive
+  become: true
   unarchive:
     src: "{{ download.dest }}"
     dest: "{{ download.dest | dirname }}"

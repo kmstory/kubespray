@@ -8,7 +8,7 @@ spec:
   selector:
     matchLabels:
       app: gcp-compute-persistent-disk-csi-driver
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         app: gcp-compute-persistent-disk-csi-driver

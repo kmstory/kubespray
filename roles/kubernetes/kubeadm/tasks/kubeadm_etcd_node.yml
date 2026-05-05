@@ -1,27 +1,26 @@
 ---
 - name: Parse certificate key if not set
-  set_fact:
-    kubeadm_certificate_key: "{{ hostvars[groups['kube_control_plane'][0]]['kubeadm_certificate_key'] }}"
+  ansible.builtin.set_fact:
+    kubeadm_certificate_key: "{{
+      hostvars[groups['kube_control_plane'][0]]['kubeadm_certificate_key'] }}"
   when: kubeadm_certificate_key is undefined
 
 - name: Create kubeadm cert controlplane config
-  template:
+  ansible.builtin.template:
     src: "kubeadm-client.conf.j2"
     dest: "{{ kube_config_dir }}/kubeadm-cert-controlplane.conf"
     mode: "0640"
-    validate: "{{ kubeadm_config_validate_enabled | ternary(bin_dir + '/kubeadm config validate --config %s', omit) }}"
+    validate: "{{ kubeadm_config_validate_enabled | ternary(bin_dir + '/kubeadm
+      config validate --config %s', omit) }}"
   vars:
     kubeadm_cert_controlplane: true
 
 - name: Pull control plane certs down
-  shell: >-
-    {{ bin_dir }}/kubeadm join phase
-    control-plane-prepare download-certs
-    --config {{ kube_config_dir }}/kubeadm-cert-controlplane.conf
-    &&
-    {{ bin_dir }}/kubeadm join phase
-    control-plane-prepare certs
-    --config {{ kube_config_dir }}/kubeadm-cert-controlplane.conf
+  ansible.builtin.shell: >-
+    {{ bin_dir }}/kubeadm join phase control-plane-prepare download-certs
+    --config {{ kube_config_dir }}/kubeadm-cert-controlplane.conf && {{ bin_dir
+    }}/kubeadm join phase control-plane-prepare certs --config {{
+    kube_config_dir }}/kubeadm-cert-controlplane.conf
   args:
     creates: "{{ kube_cert_dir }}/apiserver-etcd-client.key"
 
@@ -48,7 +47,8 @@
     - "{{ kube_cert_dir }}/sa.pub"
 
 - name: Calculate etcd cert serial
-  command: "openssl x509 -in {{ kube_cert_dir }}/apiserver-etcd-client.crt -noout -serial"
+  ansible.builtin.command: "openssl x509 -in {{ kube_cert_dir
+    }}/apiserver-etcd-client.crt -noout -serial"
   register: "etcd_client_cert_serial_result"
   changed_when: false
   when:
@@ -57,7 +57,7 @@
     - network
 
 - name: Set etcd_client_cert_serial
-  set_fact:
+  ansible.builtin.set_fact:
     etcd_client_cert_serial: "{{ etcd_client_cert_serial_result.stdout.split('=')[1] }}"
   tags:
     - network

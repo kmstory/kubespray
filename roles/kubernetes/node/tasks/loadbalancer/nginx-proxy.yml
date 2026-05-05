@@ -5,6 +5,7 @@
     state: absent
 
 - name: Nginx-proxy | Make nginx directory
+  become: true
   file:
     path: "{{ nginx_config_dir }}"
     state: directory
@@ -12,7 +13,8 @@
     owner: root
 
 - name: Nginx-proxy | Write nginx-proxy configuration
-  template:
+  become: true
+  ansible.builtin.template:
     src: "loadbalancer/nginx.conf.j2"
     dest: "{{ nginx_config_dir }}/nginx.conf"
     owner: root
@@ -21,7 +23,8 @@
   register: nginx_conf
 
 - name: Nginx-proxy | Write static pod
-  template:
+  become: true
+  ansible.builtin.template:
     src: manifests/nginx-proxy.manifest.j2
     dest: "{{ kube_manifest_dir }}/nginx-proxy.yml"
     mode: "0640"

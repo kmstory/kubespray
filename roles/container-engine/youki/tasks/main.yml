@@ -5,7 +5,7 @@
     download: "{{ download_defaults | combine(downloads.youki) }}"
 
 - name: Youki | Copy youki binary from download dir
-  copy:
+  ansible.builtin.copy:
     src: "{{ local_release_dir }}/youki"
     dest: "{{ youki_bin_dir }}/youki"
     mode: "0755"

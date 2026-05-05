@@ -30,7 +30,7 @@
     - etcd-secrets
 
 - name: "Gen_certs | Get etcd certificate serials"
-  command: "openssl x509 -in {{ etcd_cert_dir }}/node-{{ inventory_hostname }}.pem -noout -serial"
+  ansible.builtin.command: "openssl x509 -in {{ etcd_cert_dir }}/node-{{ inventory_hostname }}.pem -noout -serial"
   register: "etcd_client_cert_serial_result"
   changed_when: false
   check_mode: false
@@ -43,7 +43,7 @@
     - network
 
 - name: Set etcd_client_cert_serial
-  set_fact:
+  ansible.builtin.set_fact:
     etcd_client_cert_serial: "{{ etcd_client_cert_serial_result.stdout.split('=')[1] }}"
   when:
     - kube_network_plugin in ["calico", "flannel", "cilium"] or cilium_deploy_additionally
@@ -79,7 +79,7 @@
   when: ('etcd' in group_names)
 
 - name: Restart etcd if certs changed
-  command: /bin/true
+  ansible.builtin.command: /bin/true
   notify: Restart etcd
   when:
     - ('etcd' in group_names)
@@ -87,7 +87,7 @@
     - etcd_secret_changed
 
 - name: Restart etcd-events if certs changed
-  command: /bin/true
+  ansible.builtin.command: /bin/true
   notify: Restart etcd
   when:
     - ('etcd' in group_names)

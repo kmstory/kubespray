@@ -5,14 +5,16 @@
     download: "{{ download_defaults | combine(downloads.crictl) }}"
 
 - name: Install crictl config
-  template:
+  become: true
+  ansible.builtin.template:
     src: crictl.yaml.j2
     dest: /etc/crictl.yaml
     owner: root
     mode: "0644"
 
 - name: Copy crictl binary from download dir
-  copy:
+  become: true
+  ansible.builtin.copy:
     src: "{{ local_release_dir }}/crictl"
     dest: "{{ bin_dir }}/crictl"
     mode: "0755"

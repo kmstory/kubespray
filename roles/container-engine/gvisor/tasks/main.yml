@@ -10,7 +10,7 @@
     download: "{{ download_defaults | combine(downloads.gvisor_containerd_shim) }}"
 
 - name: GVisor | Copy binaries
-  copy:
+  ansible.builtin.copy:
     src: "{{ item.src }}"
     dest: "{{ bin_dir }}/{{ item.dest }}"
     mode: "0755"

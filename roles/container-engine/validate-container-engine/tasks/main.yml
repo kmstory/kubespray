@@ -10,7 +10,7 @@
     - facts
 
 - name: Validate-container-engine | set is_ostree
-  set_fact:
+  ansible.builtin.set_fact:
     is_ostree: "{{ ostree.stat.exists }}"
   tags:
     - facts

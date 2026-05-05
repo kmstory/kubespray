@@ -17,7 +17,7 @@ spec:
   strategy:
     rollingUpdate:
       maxUnavailable: 0
-  template:
+  ansible.builtin.template:
     metadata:
       name: metrics-server
       labels:

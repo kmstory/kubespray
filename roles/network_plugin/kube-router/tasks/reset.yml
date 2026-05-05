@@ -8,7 +8,7 @@
   register: kube_dummy_if
 
 - name: Reset | remove the network device created by kube-router
-  command: ip link del kube-dummy-if
+  ansible.builtin.command: ip link del kube-dummy-if
   when: kube_dummy_if.stat.exists
 
 - name: Check kube-bridge exists
@@ -20,9 +20,9 @@
   register: kube_bridge_if
 
 - name: Reset | donw the network bridge create by kube-router
-  command: ip link set kube-bridge down
+  ansible.builtin.command: ip link set kube-bridge down
   when: kube_bridge_if.stat.exists
 
 - name: Reset | remove the network bridge create by kube-router
-  command: ip link del kube-bridge
+  ansible.builtin.command: ip link del kube-bridge
   when: kube_bridge_if.stat.exists

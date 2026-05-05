@@ -9,7 +9,7 @@ spec:
   selector:
     matchLabels:
       app: local-path-provisioner
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         app: local-path-provisioner

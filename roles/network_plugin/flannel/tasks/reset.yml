@@ -8,7 +8,7 @@
   register: cni
 
 - name: Reset | remove the network device created by the flannel
-  command: ip link del cni0
+  ansible.builtin.command: ip link del cni0
   when: cni.stat.exists
 
 - name: Reset | check flannel network device
@@ -20,5 +20,5 @@
   register: flannel
 
 - name: Reset | remove the network device created by the flannel
-  command: ip link del flannel.1
+  ansible.builtin.command: ip link del flannel.1
   when: flannel.stat.exists

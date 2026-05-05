@@ -1,12 +1,12 @@
 ---
 - name: Macvlan | Retrieve Pod Cidr
-  command: "{{ kubectl }} get nodes {{ kube_override_hostname | default(inventory_hostname) }} -o jsonpath='{.spec.podCIDR}'"
+  ansible.builtin.command: "{{ kubectl }} get nodes {{ kube_override_hostname | default(inventory_hostname) }} -o jsonpath='{.spec.podCIDR}'"
   changed_when: false
   register: node_pod_cidr_cmd
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
 
 - name: Macvlan | set node_pod_cidr
-  set_fact:
+  ansible.builtin.set_fact:
     node_pod_cidr: "{{ node_pod_cidr_cmd.stdout }}"
 
 - name: Macvlan | Retrieve default gateway network interface
@@ -16,11 +16,11 @@
   register: node_default_gateway_interface_cmd
 
 - name: Macvlan | set node_default_gateway_interface
-  set_fact:
+  ansible.builtin.set_fact:
     node_default_gateway_interface: "{{ node_default_gateway_interface_cmd.stdout | trim }}"
 
 - name: Macvlan | Install network gateway interface on debian
-  template:
+  ansible.builtin.template:
     src: debian-network-macvlan.cfg.j2
     dest: /etc/network/interfaces.d/60-mac0.cfg
     mode: "0644"
@@ -89,13 +89,13 @@
     notify: Macvlan | restart network
 
 - name: Macvlan | Install cni definition for Macvlan
-  template:
+  ansible.builtin.template:
     src: 10-macvlan.conf.j2
     dest: /etc/cni/net.d/10-macvlan.conf
     mode: "0644"
 
 - name: Macvlan | Install loopback definition for Macvlan
-  template:
+  ansible.builtin.template:
     src: 99-loopback.conf.j2
     dest: /etc/cni/net.d/99-loopback.conf
     mode: "0644"

@@ -8,7 +8,7 @@
   register: ostree
 
 - name: Skopeo | set is_ostree
-  set_fact:
+  ansible.builtin.set_fact:
     is_ostree: "{{ ostree.stat.exists }}"
 
 - name: Skopeo | Uninstall skopeo package managed by package manager
@@ -25,7 +25,7 @@
     download: "{{ download_defaults | combine(downloads.skopeo) }}"
 
 - name: Copy skopeo binary from download dir
-  copy:
+  ansible.builtin.copy:
     src: "{{ downloads.skopeo.dest }}"
     dest: "{{ bin_dir }}/skopeo"
     mode: "0755"

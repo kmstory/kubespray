@@ -13,7 +13,7 @@ spec:
   selector:
     matchLabels:
       app: vsphere-csi-controller
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         app: vsphere-csi-controller

@@ -10,7 +10,7 @@ spec:
   selector:
     matchLabels:
       app: scheduler-plugins-controller
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         app: scheduler-plugins-controller
@@ -33,7 +33,7 @@ spec:
     matchLabels:
       component: scheduler
   replicas: {{ scheduler_plugins_scheduler_replicas }}
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         component: scheduler

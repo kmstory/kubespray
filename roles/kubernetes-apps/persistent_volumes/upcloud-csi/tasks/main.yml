@@ -1,6 +1,6 @@
 ---
 - name: Kubernetes Persistent Volumes | Copy UpCloud CSI Storage Class template
-  template:
+  ansible.builtin.template:
     src: "upcloud-csi-storage-class.yml.j2"
     dest: "{{ kube_config_dir }}/upcloud-csi-storage-class.yml"
     mode: "0644"

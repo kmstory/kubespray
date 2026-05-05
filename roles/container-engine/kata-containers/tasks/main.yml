@@ -20,7 +20,7 @@
     mode: "0755"
 
 - name: Kata-containers | Set configuration
-  template:
+  ansible.builtin.template:
     src: "{{ item }}.j2"
     dest: "{{ kata_containers_config_dir }}/{{ item }}"
     mode: "0644"
@@ -30,7 +30,7 @@
 - name: Kata-containers | Set containerd bin
   vars:
     shim: "{{ item }}"
-  template:
+  ansible.builtin.template:
     dest: "{{ kata_containers_containerd_bin_dir }}/containerd-shim-kata-{{ item }}-v2"
     src: containerd-shim-kata-v2.j2
     mode: "0755"
@@ -46,7 +46,7 @@
     - vhost_net
 
 - name: Kata-containers | Persist vhost kernel modules
-  copy:
+  ansible.builtin.copy:
     dest: /etc/modules-load.d/kubespray-kata-containers.conf
     mode: "0644"
     content: |

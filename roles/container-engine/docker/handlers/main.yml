@@ -22,7 +22,7 @@
 
 
 - name: Docker | wait for docker
-  command: "{{ docker_bin_dir }}/docker images"
+  ansible.builtin.command: "{{ docker_bin_dir }}/docker images"
   register: docker_ready
   retries: 20
   delay: 1

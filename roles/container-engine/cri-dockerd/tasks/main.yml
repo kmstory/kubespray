@@ -5,7 +5,7 @@
     download: "{{ download_defaults | combine(downloads.cri_dockerd) }}"
 
 - name: Copy cri-dockerd binary from download dir
-  copy:
+  ansible.builtin.copy:
     src: "{{ local_release_dir }}/cri-dockerd"
     dest: "{{ bin_dir }}/cri-dockerd"
     mode: "0755"
@@ -14,7 +14,7 @@
     - Restart and enable cri-dockerd
 
 - name: Generate cri-dockerd systemd unit files
-  template:
+  ansible.builtin.template:
     src: "{{ item }}.j2"
     dest: "/etc/systemd/system/{{ item }}"
     mode: "0644"

@@ -21,7 +21,7 @@ spec:
   selector:
     matchLabels:
       name: nvidia-driver-installer
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         name: nvidia-driver-installer

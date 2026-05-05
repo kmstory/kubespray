@@ -103,7 +103,7 @@ spec:
   selector:
     k8s-app: registry
     version: v0
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         k8s-app: registry
@@ -174,7 +174,7 @@ metadata:
     k8s-app: kube-registry-proxy
     version: v0.4
 spec:
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         k8s-app: kube-registry-proxy

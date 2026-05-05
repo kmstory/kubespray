@@ -12,7 +12,7 @@
     owner: root
 
 - name: Haproxy | Write haproxy configuration
-  template:
+  ansible.builtin.template:
     src: "loadbalancer/haproxy.cfg.j2"
     dest: "{{ haproxy_config_dir }}/haproxy.cfg"
     owner: root
@@ -21,7 +21,7 @@
   register: haproxy_conf
 
 - name: Haproxy | Write static pod
-  template:
+  ansible.builtin.template:
     src: manifests/haproxy.manifest.j2
     dest: "{{ kube_manifest_dir }}/haproxy.yml"
     mode: "0640"

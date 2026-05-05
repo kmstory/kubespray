@@ -8,12 +8,12 @@
     recurse: true
 
 - name: GVisor | Templates List
-  set_fact:
+  ansible.builtin.set_fact:
     gvisor_templates:
       - { name: runtimeclass-gvisor, file: runtimeclass-gvisor.yml, type: runtimeclass }
 
 - name: GVisort | Create manifests
-  template:
+  ansible.builtin.template:
     src: "{{ item.file }}.j2"
     dest: "{{ kube_config_dir }}/addons/gvisor/{{ item.file }}"
     mode: "0644"

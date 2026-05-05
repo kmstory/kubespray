@@ -13,7 +13,7 @@ spec:
     matchLabels:
       app.kubernetes.io/name: node-feature-discovery
       role: master
-  template:
+  ansible.builtin.template:
     metadata:
       labels:
         app.kubernetes.io/name: node-feature-discovery

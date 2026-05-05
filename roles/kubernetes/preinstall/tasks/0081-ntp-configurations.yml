@@ -8,30 +8,21 @@
   failed_when: false
 
 - name: Set fact NTP settings
-  set_fact:
+  ansible.builtin.set_fact:
     # noqa: jinja[spacing]
     ntp_config_file: >-
-      {% if ntp_package == "ntp" -%}
-      /etc/ntp.conf
-      {%- elif ntp_package == "ntpsec" -%}
-      /etc/ntpsec/ntp.conf
-      {%- elif ansible_os_family in ['RedHat', 'Suse'] -%}
-      /etc/chrony.conf
-      {%- else -%}
-      /etc/chrony/chrony.conf
-      {%- endif -%}
+      {% if ntp_package == "ntp" -%} /etc/ntp.conf {%- elif ntp_package ==
+      "ntpsec" -%} /etc/ntpsec/ntp.conf {%- elif ansible_os_family in ['RedHat',
+      'Suse'] -%} /etc/chrony.conf {%- else -%} /etc/chrony/chrony.conf {%-
+      endif -%}
     # noqa: jinja[spacing]
     ntp_service_name: >-
-      {% if ntp_package == "chrony" -%}
-      chronyd
-      {%- elif ansible_os_family in ["Flatcar", "Flatcar Container Linux by Kinvolk", "RedHat", "Suse"] -%}
-      ntpd
-      {%- else -%}
-      ntp
-      {%- endif %}
+      {% if ntp_package == "chrony" -%} chronyd {%- elif ansible_os_family in
+      ["Flatcar", "Flatcar Container Linux by Kinvolk", "RedHat", "Suse"] -%}
+      ntpd {%- else -%} ntp {%- endif %}
 
 - name: Generate NTP configuration file.
-  template:
+  ansible.builtin.template:
     src: "{{ ntp_config_file | basename }}.j2"
     dest: "{{ ntp_config_file }}"
     mode: "0644"
@@ -39,7 +30,7 @@
   when:
     - ntp_manage_config
 
-- name: Stop the NTP Deamon For Sync Immediately   # `ntpd -gq`,`chronyd -q` requires the ntp daemon stop
+- name: Stop the NTP Deamon For Sync Immediately # `ntpd -gq`,`chronyd -q` requires the ntp daemon stop
   service:
     name: "{{ ntp_service_name }}"
     state: stopped
@@ -48,13 +39,9 @@
 
 - name: Force Sync NTP Immediately
   # noqa: jinja[spacing]
-  command: >-
-      timeout -k 60s 60s
-      {% if ntp_package == "chrony" -%}
-      chronyd -q
-      {%- else -%}
-      ntpd -gq
-      {%- endif -%}
+  ansible.builtin.command: >-
+    timeout -k 60s 60s {% if ntp_package == "chrony" -%} chronyd -q {%- else -%}
+    ntpd -gq {%- endif -%}
   when:
     - ntp_force_sync_immediately
 

@@ -1,6 +1,6 @@
 ---
 - name: Set kubeadm_discovery_address
-  set_fact:
+  ansible.builtin.set_fact:
     # noqa: jinja[spacing]
     kubeadm_discovery_address: >-
       {%- if "127.0.0.1" in kube_apiserver_endpoint or "localhost" in kube_apiserver_endpoint -%}
@@ -40,19 +40,20 @@
   run_once: true
 
 - name: Create kubeadm token for joining nodes with 24h expiration (default)
-  command: "{{ bin_dir }}/kubeadm token create"
+  become: true
+  ansible.builtin.command: "{{ bin_dir }}/kubeadm token create"
   register: temp_token
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
   when: kubeadm_token is not defined
   changed_when: false
 
 - name: Set kubeadm_token to generated token
-  set_fact:
+  ansible.builtin.set_fact:
     kubeadm_token: "{{ temp_token.stdout }}"
   when: kubeadm_token is not defined
 
 - name: Get kubeconfig for join discovery process
-  command: "{{ kubectl }} -n kube-public get cm cluster-info -o jsonpath='{.data.kubeconfig}'"
+  ansible.builtin.command: "{{ kubectl }} -n kube-public get cm cluster-info -o jsonpath='{.data.kubeconfig}'"
   register: kubeconfig_file_discovery
   run_once: true
   delegate_to: "{{ groups['kube_control_plane'] | first }}"
@@ -64,7 +65,7 @@
   register: cluster_info_discovery_kubeconfig
 
 - name: Copy discovery kubeconfig
-  copy:
+  ansible.builtin.copy:
     dest: "{{ kube_config_dir }}/cluster-info-discovery-kubeconfig.yaml"
     content: "{{ kubeconfig_file_discovery.stdout }}"
     owner: "root"
@@ -75,7 +76,7 @@
     - kubeadm_use_file_discovery
 
 - name: Create kubeadm client config
-  template:
+  ansible.builtin.template:
     src: "kubeadm-client.conf.j2"
     dest: "{{ kube_config_dir }}/kubeadm-client.conf"
     backup: true
@@ -93,7 +94,7 @@
     ignored:
       - "{{ 'DirAvailable--etc-kubernetes-manifests' if 'all' not in kubeadm_ignore_preflight_errors }}"
       - "{{ kubeadm_ignore_preflight_errors }}"
-  command: >-
+  ansible.builtin.command: >-
     timeout -k {{ kubeadm_join_timeout }} {{ kubeadm_join_timeout }}
     {{ bin_dir }}/kubeadm join
     --config {{ kube_config_dir }}/kubeadm-client.conf
@@ -124,7 +125,7 @@
   notify: Kubeadm | restart kubelet
 
 - name: Get current resourceVersion of kube-proxy configmap
-  command: "{{ kubectl }} get configmap kube-proxy -n kube-system -o jsonpath='{.metadata.resourceVersion}'"
+  ansible.builtin.command: "{{ kubectl }} get configmap kube-proxy -n kube-system -o jsonpath='{.metadata.resourceVersion}'"
   register: original_configmap_resource_version
   run_once: true
   delegate_to: "{{ groups['kube_control_plane'] | first }}"
@@ -137,7 +138,7 @@
 # FIXME(mattymo): Need to point to localhost, otherwise control plane nodes will all point
 #                 incorrectly to first control plane node, creating SPoF.
 - name: Update server field in kube-proxy kubeconfig
-  shell: >-
+  ansible.builtin.shell: >-
     set -o pipefail && {{ kubectl }} get configmap kube-proxy -n kube-system -o yaml
     | sed 's#server:.*#server: https://127.0.0.1:{{ kube_apiserver_port }}#g'
     | {{ kubectl }} replace -f -
@@ -155,7 +156,7 @@
     - kube-proxy
 
 - name: Update server field in kube-proxy kubeconfig - external lb
-  shell: >-
+  ansible.builtin.shell: >-
     set -o pipefail && {{ kubectl }} get configmap kube-proxy -n kube-system -o yaml
     | sed 's#server:.*#server: {{kube_apiserver_endpoint}}#g'
     | {{ kubectl }} replace -f -
@@ -171,7 +172,7 @@
     - kube-proxy
 
 - name: Get new resourceVersion of kube-proxy configmap
-  command: "{{ kubectl }} get configmap kube-proxy -n kube-system -o jsonpath='{.metadata.resourceVersion}'"
+  ansible.builtin.command: "{{ kubectl }} get configmap kube-proxy -n kube-system -o jsonpath='{.metadata.resourceVersion}'"
   register: new_configmap_resource_version
   run_once: true
   delegate_to: "{{ groups['kube_control_plane'] | first }}"
@@ -189,7 +190,7 @@
     mode: "0644"
 
 - name: Restart all kube-proxy pods to ensure that they load the new configmap
-  command: "{{ kubectl }} delete pod -n kube-system -l k8s-app=kube-proxy --force --grace-period=0"
+  ansible.builtin.command: "{{ kubectl }} delete pod -n kube-system -l k8s-app=kube-proxy --force --grace-period=0"
   run_once: true
   delegate_to: "{{ groups['kube_control_plane'] | first }}"
   delegate_facts: false
